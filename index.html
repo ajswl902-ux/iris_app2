@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>붓꽃 종합 분석 및 ML 예측 대시보드</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Noto Sans KR & Inter & Pretendard) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;950&display=swap" rel="stylesheet">
+    <!-- html2pdf.js CDN (고품질 PDF 리포트 생성용) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        /* 아름다운 보랏빛 테마 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5F3FF;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C084FC;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A855F7;
+        }
+        /* 미려하게 흔들리는 꽃 브랜드 아이콘 애니메이션 */
+        @keyframes gentle-sway {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(3deg); }
+        }
+        .sway-flower {
+            animation: gentle-sway 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-tr from-[#FAF5FF] via-[#FFFDF9] to-[#EEF2FF] text-slate-800 min-h-screen flex flex-col selection:bg-purple-200 selection:text-purple-900">
+
+    <!-- 상단 고정 헤더 영역 (원페이지 스크롤 네비게이션 포함) -->
+    <header class="border-b border-purple-100 bg-white/75 backdrop-blur-md sticky top-0 z-50 px-6 py-4 shadow-sm shadow-purple-100/30">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <!-- 빛나는 로고 영역 -->
+                <div class="p-2.5 bg-gradient-to-br from-purple-500 via-violet-400 to-indigo-500 rounded-2xl shadow-md shadow-purple-200/50 sway-flower">
+                    <svg class="w-7.5 h-7.5 text-white" viewBox="0 0 24 24" fill="currentColor" width="30" height="30">
+                        <path d="M12,2A3,3 0 0,0 9,5C9,6.08 9.58,7.03 10.42,7.56C7.5,9.15 5.5,12.31 5.5,16A2,2 0 0,0 7.5,18C8.5,18 9.38,17.43 9.81,16.59C10.27,15.68 11.08,15 12,15C12.92,15 13.73,15.68 14.19,16.59C14.62,17.43 15.5,18 16.5,18A2,2 0 0,0 18.5,16C18.5,12.31 16.5,9.15 13.58,7.56C14.42,7.03 15,6.08 15,5A3,3 0 0,0 12,2M12,4A1,1 0 0,1 13,5A1,1 0 0,1 12,6A1,1 0 0,1 11,5A1,1 0 0,1 12,4M7.5,16C7.5,13.5 8.9,11.3 11,10.2V13C11,13.6 11.4,14 12,14C12.6,14 13,13.6 13,13V10.2C15.1,11.3 16.5,13.5 16.5,16H15C14.4,16 14,15.6 14,15C14,13.9 13.1,13 12,13C10.9,13 10,13.9 10,15C10,15.6 9.6,16 9,16H7.5Z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-600 via-violet-500 to-indigo-600">
+                        붓꽃 종합 대시보드
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">자연사와 통계학의 완벽한 융합 및 알고리즘 검증 플랫폼</p>
+                </div>
+            </div>
+            
+            <!-- 원페이지 스크롤 이동 단추 -->
+            <nav class="flex bg-purple-50/70 p-1.5 rounded-2xl border border-purple-100 shadow-inner gap-1">
+                <a href="#section-story" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 hover:bg-white hover:text-purple-700 text-purple-600">
+                    스토리 정원
+                </a>
+                <a href="#section-classifier" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 hover:bg-white hover:text-purple-700 text-purple-600">
+                    AI 품종 예측
+                </a>
+                <a href="#section-data" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 hover:bg-white hover:text-purple-700 text-purple-600">
+                    통계 매트릭스
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 어플리케이션 콘텐츠 컨테이너 (한 페이지 통합형) -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 lg:p-8 space-y-20">
+
+        <!-- ==================== SECTION 1: STORY BOOK (스토리 정원) ==================== -->
+        <section id="section-story" class="space-y-8 scroll-mt-24">
+            
+            <!-- 비주얼 헤더 배너 -->
+            <div class="relative overflow-hidden rounded-3xl bg-slate-900 border border-purple-100 shadow-xl min-h-[280px] flex items-center">
+                <div class="absolute inset-0 bg-cover bg-center opacity-60 scale-105" style="background-image: url('https://images.unsplash.com/photo-1525310072745-f49212b5ac6d?auto=format&fit=crop&w=1200&q=80');"></div>
+                <div class="absolute inset-0 bg-gradient-to-r from-purple-950/85 via-purple-900/60 to-transparent"></div>
+                
+                <div class="relative max-w-3xl p-8 md:p-12 space-y-4 text-white">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold tracking-wider text-purple-200 uppercase bg-purple-900/40 rounded-full border border-purple-300/30 backdrop-blur-sm">
+                        🌸 대자연의 황금비율
+                    </span>
+                    <h2 class="text-3xl md:text-5xl font-black tracking-tight leading-tight text-white drop-shadow-md">
+                        세 가지 붓꽃의 생존 연대기
+                    </h2>
+                    <p class="text-purple-100 text-xs md:text-sm leading-relaxed font-medium drop-shadow-sm">
+                        수만 년간 기후에 맞춰 크기와 형태를 조절하며 살아남은 붓꽃의 자연사 데이터를 만나보세요. 인터랙티브 도감과 분석 통계를 클릭하여 각 품종의 물리적 규칙성을 한눈에 탐색할 수 있습니다.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 인터랙티브 붓꽃 해부 도감 -->
+            <div class="bg-white rounded-3xl border border-purple-100 shadow-md p-6 md:p-8 space-y-6">
+                <div class="flex items-center gap-2 border-b border-purple-50 pb-4">
+                    <span class="text-2xl">🔍</span>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">직관적인 '붓꽃 해부 도감' 시뮬레이터</h3>
+                        <p class="text-xs text-slate-500">꽃잎이나 꽃받침 구조를 직접 클릭하면 데이터 분석과 핵심 설명이 연동됩니다.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- 도감 SVG 그래픽 영역 -->
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center bg-purple-50/30 rounded-2xl p-6 border border-purple-50/50">
+                        <span class="text-[10px] text-purple-400 font-bold uppercase tracking-widest mb-4">CLICK FLOWER PARTS BELOW</span>
+                        
+                        <svg viewBox="0 0 200 220" class="w-full max-w-[220px] h-auto drop-shadow-md">
+                            <!-- 줄기 -->
+                            <path d="M100,140 Q100,180 95,210" stroke="#34D399" stroke-width="6" stroke-linecap="round" fill="none"/>
+                            
+                            <!-- 꽃받침 (Sepal) -->
+                            <path id="svg-sepal-l" onclick="clickAnatomy('sepal')" d="M100,110 C50,110 30,150 45,175 C60,190 100,140 100,110 Z" 
+                                  class="fill-purple-300 hover:fill-purple-400 cursor-pointer transition-colors duration-200" stroke="#FAF5FF" stroke-width="1.5" />
+                            <path id="svg-sepal-r" onclick="clickAnatomy('sepal')" d="M100,110 C150,110 170,150 155,175 C140,190 100,140 100,110 Z" 
+                                  class="fill-purple-300 hover:fill-purple-400 cursor-pointer transition-colors duration-200" stroke="#FAF5FF" stroke-width="1.5" />
+                            <path id="svg-sepal-b" onclick="clickAnatomy('sepal')" d="M100,110 C100,160 80,180 100,195 C120,180 100,160 100,110 Z" 
+                                  class="fill-purple-400 hover:fill-purple-500 cursor-pointer transition-colors duration-200" stroke="#FAF5FF" stroke-width="1.5" />
+
+                            <!-- 꽃잎 (Petal) -->
+                            <path id="svg-petal-c" onclick="clickAnatomy('petal')" d="M100,110 C85,60 70,30 100,15 C130,30 115,60 100,110 Z" 
+                                  class="fill-indigo-400 hover:fill-indigo-500 cursor-pointer transition-colors duration-200" stroke="#FAF5FF" stroke-width="1.5" />
+                            <path id="svg-petal-l" onclick="clickAnatomy('petal')" d="M100,110 C70,90 50,60 70,45 C90,30 100,90 100,110 Z" 
+                                  class="fill-indigo-300 hover:fill-indigo-400 cursor-pointer transition-colors duration-200" stroke="#FAF5FF" stroke-width="1.5" />
+                            <path id="svg-petal-r" onclick="clickAnatomy('petal')" d="M100,110 C130,90 150,60 130,45 C110,30 100,90 100,110 Z" 
+                                  class="fill-indigo-300 hover:fill-indigo-400 cursor-pointer transition-colors duration-200" stroke="#FAF5FF" stroke-width="1.5" />
+
+                            <!-- 중앙 코어 -->
+                            <circle cx="100" cy="110" r="10" fill="#FBBF24" class="pointer-events-none" />
+                        </svg>
+
+                        <div class="flex gap-4 mt-4">
+                            <button onclick="clickAnatomy('sepal')" class="px-3 py-1 bg-purple-100 text-purple-700 hover:bg-purple-200 rounded-lg text-xs font-bold transition-all">🍂 꽃받침 (Sepal) 설명</button>
+                            <button onclick="clickAnatomy('petal')" class="px-3 py-1 bg-indigo-100 text-indigo-700 hover:bg-indigo-200 rounded-lg text-xs font-bold transition-all">🌸 꽃잎 (Petal) 설명</button>
+                        </div>
+                    </div>
+
+                    <!-- 도감 텍스트 바인딩 판넬 -->
+                    <div class="lg:col-span-7">
+                        <div id="anatomy-info-panel" class="p-6 bg-gradient-to-tr from-purple-50/50 to-pink-50/50 rounded-2xl border border-purple-100/50 min-h-[220px] flex flex-col justify-center transition-all duration-300">
+                            <div class="text-center space-y-2">
+                                <span class="text-3xl animate-bounce inline-block">👆</span>
+                                <h4 class="text-base font-bold text-slate-800">꽃잎 또는 꽃받침 일러스트를 터치해 보세요!</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed max-w-sm mx-auto">
+                                    각각의 꽃 구조를 선택해 분석 규칙과 생물학적 쓰임새에 관한 깊은 데이터를 열람할 수 있습니다.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 품종 요약 기본 정보 카드 -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-2">
+                    <div class="p-1.5 bg-purple-100 rounded-lg text-purple-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">품종별 주요 평균 수치 요약</h3>
+                        <p class="text-xs text-slate-500">수치적 범위와 대조하여 고유한 개성 이해하기</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- SETOSA -->
+                    <div class="bg-gradient-to-br from-white to-emerald-50/20 p-6 rounded-2xl border border-purple-100/70 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-100/50 px-2.5 py-1 rounded-full">가장 작고 동글함</span>
+                                <span class="text-xs font-semibold text-slate-400">#Setosa</span>
+                            </div>
+                            <h4 class="text-base font-bold text-slate-800">세토사 (Setosa)</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                꽃받침 너비는 세 종 중에서 가장 풍만하지만, 꽃잎은 압도적으로 미세하고 짧은 비율을 따릅니다.
+                            </p>
+                        </div>
+                        <div class="bg-white/80 p-3 rounded-xl border border-emerald-100/80 space-y-2 text-xs">
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px]"><span>꽃잎 길이평균:</span><span class="font-bold text-slate-700">1.46 cm</span></div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-400 h-full rounded-full" style="width: 25%"></div></div>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px]"><span>꽃받침 너비평균:</span><span class="font-bold text-slate-700">3.43 cm</span></div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full rounded-full" style="width: 90%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VERSICOLOR -->
+                    <div class="bg-gradient-to-br from-white to-violet-50/20 p-6 rounded-2xl border border-purple-100/70 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold text-violet-600 bg-violet-100/50 px-2.5 py-1 rounded-full">완벽한 중간 비율</span>
+                                <span class="text-xs font-semibold text-slate-400">#Versicolor</span>
+                            </div>
+                            <h4 class="text-base font-bold text-slate-800">버시컬러 (Versicolor)</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                특별히 튀는 부분 없이 정밀하게 세토사와 버지니카 수치의 딱 한가운데 조화점에 둥지를 틀고 있습니다.
+                            </p>
+                        </div>
+                        <div class="bg-white/80 p-3 rounded-xl border border-violet-100/80 space-y-2 text-xs">
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px]"><span>꽃잎 길이평균:</span><span class="font-bold text-slate-700">4.26 cm</span></div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-violet-400 h-full rounded-full" style="width: 65%"></div></div>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px]"><span>꽃받침 너비평균:</span><span class="font-bold text-slate-700">2.77 cm</span></div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-violet-500 h-full rounded-full" style="width: 60%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIRGINICA -->
+                    <div class="bg-gradient-to-br from-white to-pink-50/20 p-6 rounded-2xl border border-purple-100/70 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold text-pink-600 bg-pink-100/50 px-2.5 py-1 rounded-full">거대하고 우람한 구조</span>
+                                <span class="text-xs font-semibold text-slate-400">#Virginica</span>
+                            </div>
+                            <h4 class="text-base font-bold text-slate-800">버지니카 (Virginica)</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                전체적으로 우수하고 압도적인 스케일을 보유하여 웅장함과 세련된 슬림 형상을 뽐내는 대형종입니다.
+                            </p>
+                        </div>
+                        <div class="bg-white/80 p-3 rounded-xl border border-pink-100/80 space-y-2 text-xs">
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px]"><span>꽃잎 길이평균:</span><span class="font-bold text-slate-700">5.55 cm</span></div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-pink-400 h-full rounded-full" style="width: 95%"></div></div>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px]"><span>꽃받침 너비평균:</span><span class="font-bold text-slate-700">2.97 cm</span></div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-pink-500 h-full rounded-full" style="width: 70%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 시각 그래프 (차트 렌더링 영역) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 꽃받침 길이 평균 비교 바 차트 -->
+                <div class="rounded-3xl border border-purple-100 bg-white p-6 space-y-4 shadow-md">
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                            품종별 꽃받침 평균 길이 비교
+                        </h4>
+                        <p class="text-xs text-slate-500">세토사, 버시컬러, 버지니카 개체의 연속적 볼륨 차이</p>
+                    </div>
+                    <div class="relative w-full bg-slate-50/50 rounded-2xl border border-purple-50 p-2">
+                        <canvas id="bar-chart-canvas" class="w-full aspect-[4/2.2] block"></canvas>
+                    </div>
+                </div>
+
+                <!-- 꽃잎 종횡비 상자수염 플롯 (전처리된 버전: 세토사 이상치 삭제 완료) -->
+                <div class="rounded-3xl border border-purple-100 bg-white p-6 space-y-4 shadow-md">
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+                            꽃잎의 가로세로 비율(황금비) 분포 범위 <span class="text-[10px] text-green-600 bg-green-50 px-1.5 py-0.5 rounded font-extrabold ml-2">이상치 전처리 완료</span>
+                        </h4>
+                        <p class="text-xs text-slate-500">품종별 상자 수염 박스플롯 분포 (세토사 데이터 튀는 값 사전 정제 완료)</p>
+                    </div>
+                    <div class="relative w-full bg-slate-50/50 rounded-2xl border border-purple-50 p-2">
+                        <canvas id="box-plot-canvas" class="w-full aspect-[4/2.2] block"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 진화 연대기 세부 확장 뷰 -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-2 border-b border-purple-100 pb-3">
+                    <span class="text-lg">🌿</span>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">진화사 아카이브: 기후 적응적 비밀</h3>
+                        <p class="text-xs text-slate-500">카드를 직접 클릭하면 붓꽃이 거쳐온 진화적 역사의 정답이 노출됩니다.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- SETOSA CARD -->
+                    <div onclick="toggleStoryCard('setosa-story')" class="bg-white rounded-2xl border border-purple-100 hover:border-purple-300 transition-all shadow-sm p-5 cursor-pointer space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">🥶 세토사 (Setosa)</h4>
+                            <span id="setosa-story-arrow" class="text-[10px] text-purple-500 font-bold">더 보기 🔓</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed" id="setosa-story-brief">알래스카 및 냉대지역 고산 서식. 가혹한 서리를 견디기 위해 꽃잎 몸집을 극소화하여 에너지를 보존했습니다.</p>
+                        <div id="setosa-story-full" class="hidden text-xs text-slate-600 border-t pt-2 space-y-1.5 animate-fade-in">
+                            <p>바깥 바람 마찰을 줄이기 위해 본체 꽃잎을 1.46cm 수준으로 고정했으나, 드물게 나타나는 극지 벌들을 맞이하기 위한 꽃받침 유인용 너비는 오히려 3.43cm로 넓히는 똑똑한 꿀샘 구조를 개발했습니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- VERSICOLOR CARD -->
+                    <div onclick="toggleStoryCard('versicolor-story')" class="bg-white rounded-2xl border border-purple-100 hover:border-purple-300 transition-all shadow-sm p-5 cursor-pointer space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">🧬 버시컬러 (Versicolor)</h4>
+                            <span id="versicolor-story-arrow" class="text-[10px] text-purple-500 font-bold">더 보기 🔓</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed" id="versicolor-story-brief">북쪽 세토사 가문과 남쪽 버지니카 조상의 빙하기 대이동 시절 탄생한 역사적인 천연 교잡종 하이브리드 개체입니다.</p>
+                        <div id="versicolor-story-full" class="hidden text-xs text-slate-600 border-t pt-2 space-y-1.5 animate-fade-in">
+                            <p>기후 완충 구역에서 조우하며 형성된 완벽한 하이브리드 조합이기에, 모든 세부 뼈대 수치와 가로폭 비율이 두 극단적인 양 품종의 딱 50% 분기점 중앙에 안정적으로 포진하는 우아함을 지녔습니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- VIRGINICA CARD -->
+                    <div onclick="toggleStoryCard('virginica-story')" class="bg-white rounded-2xl border border-purple-100 hover:border-purple-300 transition-all shadow-sm p-5 cursor-pointer space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">👑 버지니카 (Virginica)</h4>
+                            <span id="virginica-story-arrow" class="text-[10px] text-purple-500 font-bold">더 보기 🔓</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed" id="virginica-story-brief">미 남동부 아열대 늪 서식. 우거진 수풀림 틈새에서 햇빛 수급과 비행 곤충 유인을 최우선 과제로 삼아 대형화했습니다.</p>
+                        <div id="virginica-story-full" class="hidden text-xs text-slate-600 border-t pt-2 space-y-1.5 animate-fade-in">
+                            <p>몸집이 육중한 우점종 호박벌(Bumblebee)들의 비행선 유도 착륙을 전담하기 위해 5.5cm에 이르는 길고 대형인 꽃잎을 개발했고, 벌의 중량에 꺾이지 않는 단단하고 세련된 기둥 구조를 갖추었습니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SECTION 2: AI CLASSIFIER (AI 분류분석) ==================== -->
+        <section id="section-classifier" class="space-y-8 scroll-mt-24">
+            <div class="flex items-center gap-2 border-b border-purple-100 pb-3">
+                <span class="text-2xl">🤖</span>
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800">AI 실시간 품종 예측 실험실</h3>
+                    <p class="text-xs text-slate-500">꽃받침과 꽃잎 데이터를 입력하고 분석을 즉시 가동하여 연구 보고서를 획득하세요.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- 왼쪽 패널: 수치 직접 입력란 & 프리셋 피팅 및 슬라이더 컨트롤러 -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="rounded-3xl border border-purple-100 bg-white p-6 space-y-6 shadow-xl relative">
+                        
+                        <!-- 1. 원클릭 평균 피팅 프리셋 -->
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-bold text-purple-600 uppercase tracking-widest flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse"></span>
+                                원클릭 품종 평균 피팅 시뮬레이터
+                            </h4>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">각 품종의 평균 수치로 입력값을 즉시 세팅합니다.</p>
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                                <button onclick="applyPreset(5.0, 3.4, 1.5, 0.2)" class="px-2 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold border border-emerald-100 transition-all text-center">
+                                    🌸 Setosa 피팅
+                                </button>
+                                <button onclick="applyPreset(5.9, 2.8, 4.3, 1.3)" class="px-2 py-2 bg-violet-50 hover:bg-violet-100 text-violet-700 rounded-xl text-xs font-bold border border-violet-100 transition-all text-center">
+                                    🌿 Versicolor 피팅
+                                </button>
+                                <button onclick="applyPreset(6.6, 3.0, 5.6, 2.0)" class="px-2 py-2 bg-pink-50 hover:bg-pink-100 text-pink-700 rounded-xl text-xs font-bold border border-pink-100 transition-all text-center">
+                                    👑 Virginica 피팅
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2. 알고리즘 선택 -->
+                        <div class="border-t border-purple-50 pt-4 space-y-2">
+                            <h4 class="text-xs font-bold text-slate-700">예측 알고리즘 모델링 엔진</h4>
+                            <p class="text-[10px] text-slate-400">학습 조건에 따라 수학적 판별 경계를 결정하는 코어를 전환합니다.</p>
+                            <div class="relative">
+                                <select id="model-select" onchange="runRealtimeML()" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 pr-10 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500 appearance-none">
+                                    <option value="dt">🌲 의사결정나무 (Decision Tree)</option>
+                                    <option value="rf">🌳 랜덤 포레스트 (Random Forest)</option>
+                                    <option value="lr">📈 로지스틱 회귀 (Logistic Regression)</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. 슬라이더 & 정밀 수치 직접 입력 연동 장치 -->
+                        <div class="border-t border-purple-50 pt-4 space-y-5">
+                            <div class="flex justify-between items-center">
+                                <h4 class="text-xs font-bold text-slate-700">붓꽃 정밀 수치 입력 (슬라이더 및 직접 키보드 타이핑 연동)</h4>
+                                <button onclick="resetToAverage()" class="text-[10px] font-bold text-purple-600 hover:underline">🔄 평균값 리셋</button>
+                            </div>
+
+                            <!-- INPUT/SLIDER: SL -->
+                            <div class="space-y-2 bg-slate-50/70 p-3 rounded-2xl border border-slate-100">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-slate-600 font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-400"></span> 꽃받침 길이 (Sepal L)</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" id="sl-input" min="4.3" max="7.9" step="0.1" value="5.8" oninput="syncInputs('sl', this.value)" class="w-16 text-center border border-purple-200 text-purple-700 font-extrabold rounded-lg p-1 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-purple-500">
+                                        <span class="text-[11px] text-slate-400 font-bold">cm</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sl" min="4.3" max="7.9" value="5.8" step="0.1" oninput="syncInputs('sl-input', this.value)" class="w-full accent-purple-500 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+
+                            <!-- INPUT/SLIDER: SW -->
+                            <div class="space-y-2 bg-slate-50/70 p-3 rounded-2xl border border-slate-100">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-slate-600 font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-violet-400"></span> 꽃받침 너비 (Sepal W)</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" id="sw-input" min="2.0" max="4.4" step="0.1" value="3.0" oninput="syncInputs('sw', this.value)" class="w-16 text-center border border-purple-200 text-purple-700 font-extrabold rounded-lg p-1 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-purple-500">
+                                        <span class="text-[11px] text-slate-400 font-bold">cm</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sw" min="2.0" max="4.4" value="3.0" step="0.1" oninput="syncInputs('sw-input', this.value)" class="w-full accent-purple-500 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+
+                            <!-- INPUT/SLIDER: PL -->
+                            <div class="space-y-2 bg-slate-50/70 p-3 rounded-2xl border border-slate-100">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-slate-600 font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-pink-400"></span> 꽃잎 길이 (Petal L)</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" id="pl-input" min="1.0" max="6.9" step="0.1" value="3.8" oninput="syncInputs('pl', this.value)" class="w-16 text-center border border-purple-200 text-purple-700 font-extrabold rounded-lg p-1 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-purple-500">
+                                        <span class="text-[11px] text-slate-400 font-bold">cm</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="pl" min="1.0" max="6.9" value="3.8" step="0.1" oninput="syncInputs('pl-input', this.value)" class="w-full accent-purple-500 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+
+                            <!-- INPUT/SLIDER: PW -->
+                            <div class="space-y-2 bg-slate-50/70 p-3 rounded-2xl border border-slate-100">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-slate-600 font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span> 꽃잎 너비 (Petal W)</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" id="pw-input" min="0.1" max="2.5" step="0.1" value="1.2" oninput="syncInputs('pw', this.value)" class="w-16 text-center border border-purple-200 text-purple-700 font-extrabold rounded-lg p-1 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-purple-500">
+                                        <span class="text-[11px] text-slate-400 font-bold">cm</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="pw" min="0.1" max="2.5" value="1.2" step="0.1" oninput="syncInputs('pw-input', this.value)" class="w-full accent-purple-500 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                        </div>
+
+                        <!-- 예측 가동 명시 버튼 추가 -->
+                        <div class="pt-2">
+                            <button onclick="runRealtimeML(); highlightPrediction();" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all text-xs flex items-center justify-center gap-2">
+                                📊 실시간 수치 분석 및 예측하기
+                            </button>
+                        </div>
+
+                        <!-- 꽃잎 & 꽃받침 연산 형태 종횡비 지표 -->
+                        <div class="p-3 bg-gradient-to-tr from-purple-50/50 to-pink-50/50 rounded-2xl border border-purple-100 grid grid-cols-2 gap-4">
+                            <div class="text-center space-y-0.5">
+                                <p class="text-[9px] text-slate-400 font-bold uppercase tracking-wider">꽃받침 세로/가로비</p>
+                                <p id="derived-sepal-ratio" class="text-sm font-black text-purple-700">1.93</p>
+                            </div>
+                            <div class="text-center space-y-0.5">
+                                <p class="text-[9px] text-slate-400 font-bold uppercase tracking-wider">꽃잎 세로/가로비</p>
+                                <p id="derived-petal-ratio" class="text-sm font-black text-pink-700">3.17</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 오른쪽 패널: 실시간 시뮬레이션 및 차트 결정 경계 피드백 -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- 실시간 종합 분석 진단 카드 (보고서 다운로드 버튼 탑재) -->
+                    <div id="prediction-result-card" class="rounded-3xl border border-purple-100 bg-white p-6 flex flex-col md:flex-row items-center justify-between gap-6 transition-all duration-300 shadow-xl">
+                        <div class="space-y-4 w-full md:w-3/5">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-bold tracking-wider uppercase bg-purple-100 text-purple-600">
+                                🤖 인공지능 분석 가동
+                            </span>
+                            <div class="space-y-1">
+                                <div id="predicted-species-name" class="text-2xl font-black text-purple-700 leading-tight">분석 결과 대기 중</div>
+                                <div id="prediction-match-rate" class="text-[11px] text-purple-500 font-bold">확률 분석 연산 중...</div>
+                            </div>
+                            <p id="species-story-excerpt" class="text-slate-500 text-xs leading-relaxed font-medium">
+                                슬라이더를 조작하거나 숫자를 입력하는 즉시 로컬 연산 엔진이 형태적 특징을 해석하여 품종을 분류합니다.
+                            </p>
+                            
+                            <!-- 보고서 다운로드 버튼 -->
+                            <div class="pt-2">
+                                <button onclick="downloadReport()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold py-2 px-3 rounded-lg shadow-sm transition-all text-xs flex items-center gap-2">
+                                    📋 붓꽃 정밀 분석 보고서 다운로드 (.txt)
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 붓꽃 인터랙티브 SVG 그래픽 스케일 뷰 -->
+                        <div class="w-full md:w-2/5 flex flex-col items-center justify-center p-4 bg-purple-50/20 rounded-2xl border border-purple-100/50">
+                            <div class="w-28 h-28 flex items-center justify-center relative">
+                                <svg id="flower-live-svg" class="w-full h-full" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <radialGradient id="sepalGradLive" cx="50%" cy="50%" r="50%">
+                                            <stop offset="0%" stop-color="#2dd4bf" />
+                                            <stop offset="100%" stop-color="#0f766e" />
+                                        </radialGradient>
+                                        <radialGradient id="petalGradLive" cx="50%" cy="50%" r="50%">
+                                            <stop offset="0%" stop-color="#818cf8" />
+                                            <stop offset="100%" stop-color="#4338ca" />
+                                        </radialGradient>
+                                    </defs>
+                                    <!-- 꽃받침 그룹 -->
+                                    <g id="sepal-group-live" style="transform-origin: 100px 110px;">
+                                        <path d="M100 110 Q50 140 30 180 Q60 200 100 110" fill="url(#sepalGradLive)" opacity="0.8" />
+                                        <path d="M100 110 Q150 140 170 180 Q140 200 100 110" fill="url(#sepalGradLive)" opacity="0.8" />
+                                        <path d="M100 110 Q100 40 100 20 Q110 50 100 110" fill="url(#sepalGradLive)" opacity="0.7" />
+                                    </g>
+                                    <!-- 꽃잎 그룹 -->
+                                    <g id="petal-group-live" style="transform-origin: 100px 110px;">
+                                        <path d="M100 110 Q70 60 100 30 Q130 60 100 110" fill="url(#petalGradLive)" opacity="0.9" />
+                                        <path d="M100 110 Q55 80 50 60 Q80 75 100 110" fill="url(#petalGradLive)" opacity="0.8" />
+                                        <path d="M100 110 Q145 80 150 60 Q120 75 100 110" fill="url(#petalGradLive)" opacity="0.8" />
+                                    </g>
+                                    <!-- 코어 -->
+                                    <circle cx="100" cy="110" r="10" fill="#eab308" opacity="0.9" />
+                                </svg>
+                            </div>
+                            <span class="text-[9px] text-purple-400 font-bold tracking-widest mt-2">DYN BOTANICAL SCALE</span>
+                        </div>
+                    </div>
+
+                    <!-- 실시간 품종 매칭 다이어그램 및 설명 설명 창 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- AI 확률 갱신 보드 -->
+                        <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-sm space-y-3">
+                            <h5 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">📊 알고리즘 스펙 분포</h5>
+                            <div class="space-y-2">
+                                <div>
+                                    <div class="flex justify-between text-[10px] font-bold text-slate-500"><span>Setosa</span><span id="prob-setosa">0%</span></div>
+                                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div id="bar-setosa" class="bg-amber-400 h-full rounded-full transition-all" style="width: 0%"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[10px] font-bold text-slate-500"><span>Versicolor</span><span id="prob-versicolor">0%</span></div>
+                                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div id="bar-versicolor" class="bg-emerald-500 h-full rounded-full transition-all" style="width: 0%"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[10px] font-bold text-slate-500"><span>Virginica</span><span id="prob-virginica">0%</span></div>
+                                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div id="bar-virginica" class="bg-indigo-500 h-full rounded-full transition-all" style="width: 0%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 엔진 원리 가이드 보드 -->
+                        <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex flex-col justify-center">
+                            <span class="text-[11px] font-extrabold text-slate-700" id="algo-explain-title">의사결정나무 모델의 규칙:</span>
+                            <p class="mt-1 text-[11px] text-slate-500 leading-relaxed font-medium" id="algo-explain-text">각 조건 분할을 거쳐 도출된 정답 분포를 순서대로 나열합니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- 실시간 결정경계 산점도 시각 가이드라인 -->
+                    <div class="rounded-3xl border border-purple-100 bg-white p-5 space-y-3 shadow-md">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-purple-50 pb-2">
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-800">꽃잎 평면 분류 가이드라인 및 실시간 궤적</h4>
+                                <p class="text-[10px] text-slate-400">결정 가이드 선: 꽃잎 길이 경계 2.45cm(회색 세로선) | 꽃잎 너비 경계 1.75cm(빨간색 가로선)</p>
+                            </div>
+                            <div class="flex items-center gap-2 text-[9px] font-bold">
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Setosa</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-violet-400"></span> Versicolor</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-pink-400"></span> Virginica</span>
+                            </div>
+                        </div>
+
+                        <!-- 산점도 캔버스 영역 -->
+                        <div class="relative w-full bg-slate-50/50 rounded-2xl border border-purple-50 overflow-hidden">
+                            <canvas id="scatter-plot-canvas" class="w-full h-auto aspect-[4/2.6] block"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SECTION 3: STATISTICAL MYSTERY (통계 매트릭스) ==================== -->
+        <section id="section-data" class="space-y-8 scroll-mt-24">
+            <div class="flex items-center gap-2 border-b border-purple-100 pb-3">
+                <span class="text-2xl">📈</span>
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800">통계 분석 매트릭스</h3>
+                    <p class="text-xs text-slate-500">집단 데이터 병합 시 발생하는 흥미로운 왜곡 오류와 상관성 지도를 검증합니다.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- 심슨의 역설 증명 시뮬레이션 판넬 -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="rounded-3xl border border-purple-100 bg-white p-6 space-y-4 shadow-xl">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-purple-50 pb-3">
+                            <div>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-amber-50 text-amber-600 border border-amber-100">
+                                    💡 심슨의 역설 증명
+                                </span>
+                                <h3 class="text-base font-bold text-slate-800 mt-1">심슨의 역설 (Simpson's Paradox)</h3>
+                            </div>
+                            
+                            <!-- 토글 모드 조절 버튼 -->
+                            <div class="flex bg-purple-50 p-1 rounded-xl border border-purple-100 text-xs">
+                                <button onclick="toggleSimpsonMode('all')" id="simpson-btn-all" class="px-3 py-1.5 rounded-lg font-bold transition-all bg-white text-purple-700 shadow-sm">
+                                    통합 데이터
+                                </button>
+                                <button onclick="toggleSimpsonMode('species')" id="simpson-btn-species" class="px-3 py-1.5 rounded-lg font-bold transition-all text-purple-400 hover:text-purple-700">
+                                    품종별 분리
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="text-slate-600 text-xs leading-relaxed">
+                            전체 붓꽃을 병합해 보면 꽃받침 길이와 너비는 <strong class="text-rose-500">음(-)의 상관관계(r ≈ -0.12)</strong>처럼 보이나, 품종별로 분리 시 강력한 <strong class="text-emerald-500">양(+)의 상관관계</strong>로 전환되는 역설적 통계 오류를 직접 검증해 보세요.
+                        </p>
+
+                        <!-- 심슨 상관 플롯 캔버스 -->
+                        <div class="relative w-full bg-slate-50/50 rounded-2xl border border-purple-50 overflow-hidden">
+                            <canvas id="simpson-canvas" class="w-full h-auto aspect-[16/10.5] block"></canvas>
+                        </div>
+
+                        <div class="flex justify-between items-center text-[10px] text-slate-400 px-1 font-semibold">
+                            <span>가로축: 꽃받침 길이 (Sepal Length)</span>
+                            <span>세로축: 꽃받침 너비 (Sepal Width)</span>
+                            <span id="correlation-coefficient-badge" class="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 rounded-full font-bold text-xs">통합 상관계수: r ≈ -0.12 (음의 착시)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 히트맵 상관관계 상관지수 판넬 -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="rounded-3xl border border-purple-100 bg-white p-6 space-y-6 shadow-xl relative overflow-hidden">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-1.5">
+                                📊 상관관계 매트릭스 열지도 (Heatmap)
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-1">상단 토글을 눌러 개별 품종과 통계 경계점의 양상을 교대로 검토하세요.</p>
+                        </div>
+
+                        <!-- 히트맵 타입 전환 스위치 -->
+                        <div class="grid grid-cols-4 bg-purple-50 p-1 rounded-xl border border-purple-100/80 text-[10px] font-bold text-center">
+                            <button onclick="switchHeatmap('overall')" id="heatmap-btn-overall" class="py-1.5 rounded-lg transition-all bg-white text-purple-700 shadow-sm">전체</button>
+                            <button onclick="switchHeatmap('setosa')" id="heatmap-btn-setosa" class="py-1.5 rounded-lg transition-all text-purple-400">Setosa</button>
+                            <button onclick="switchHeatmap('versicolor')" id="heatmap-btn-versicolor" class="py-1.5 rounded-lg transition-all text-purple-400">Versicolor</button>
+                            <button onclick="switchHeatmap('virginica')" id="heatmap-btn-virginica" class="py-1.5 rounded-lg transition-all text-purple-400">Virginica</button>
+                        </div>
+
+                        <!-- 열지도 그리드 -->
+                        <div class="space-y-3">
+                            <div class="grid grid-cols-5 text-center text-[9px] font-bold text-slate-400 border-b pb-1">
+                                <div>구분</div><div>꽃받침L</div><div>꽃받침W</div><div>꽃잎L</div><div>꽃잎W</div>
+                            </div>
+                            <div id="heatmap-cells-container" class="space-y-1.5">
+                                <!-- JS 가 렌더링 -->
+                            </div>
+                        </div>
+
+                        <!-- 선택된 셀 세부 해설 카드 -->
+                        <div id="heatmap-info-card" class="p-4 bg-gradient-to-tr from-purple-50/50 to-pink-50/50 rounded-2xl border border-purple-100 space-y-2">
+                            <h4 id="heatmap-cell-title" class="text-xs font-bold text-purple-700 uppercase tracking-wider">💡 데이터 상관관계 해설</h4>
+                            <p class="text-[10px] text-slate-400 font-bold">상관계수 수치: <span id="heatmap-cell-val" class="font-mono text-xs text-purple-600">r ≈ 1.00</span></p>
+                            <p id="heatmap-cell-desc" class="text-xs text-slate-600 leading-relaxed font-medium">
+                                위 히트맵의 숫자 격자를 클릭하면, 해당 상관성이 의미하는 생물학적/통계적 의미를 해석해 드립니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="border-t border-purple-100 bg-white/50 backdrop-blur-md py-6 text-center text-xs text-slate-400 font-semibold mt-12">
+        <div class="max-w-7xl mx-auto px-4 space-y-1">
+            <p>© 2026 붓꽃 종합 인공지능 연구 분석 어플리케이션. All rights reserved.</p>
+            <p class="text-[10px] text-purple-300">Designed with Iris Chronicles & Multi-Model Realtime ML Inference Engine</p>
+        </div>
+    </footer>
+
+    <!-- 자바스크립트 통합 제어 로직 -->
+    <script>
+        // --- 탭 시스템 대체: smooth scroll 기능으로 대체되고 탭 기능은 전면 통합화되었습니다 ---
+
+        // --- 해부 도감 인터랙티브 기능 ---
+        function clickAnatomy(part) {
+            const panel = document.getElementById('anatomy-info-panel');
+            const sepalPaths = [document.getElementById('svg-sepal-l'), document.getElementById('svg-sepal-r'), document.getElementById('svg-sepal-b')];
+            const petalPaths = [document.getElementById('svg-petal-c'), document.getElementById('svg-petal-l'), document.getElementById('svg-petal-r')];
+
+            // 강조 색상 초기화
+            sepalPaths.forEach(p => p.classList.replace('fill-purple-400', 'fill-purple-300'));
+            petalPaths.forEach(p => p.classList.replace('fill-indigo-500', 'fill-indigo-300'));
+
+            if (part === 'sepal') {
+                sepalPaths.forEach(p => p.classList.add('fill-purple-400'));
+                panel.innerHTML = `
+                    <div class="space-y-2 animate-fade-in">
+                        <span class="px-2.5 py-0.5 text-xs font-bold bg-purple-100 text-purple-700 rounded-full border border-purple-200">구조 명칭: 꽃받침 (Sepal)</span>
+                        <h4 class="text-base font-bold text-slate-800">🍂 벌들의 수분 활주로이자 생존의 방풍벽</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            붓꽃의 바깥 방향으로 흐드러지게 처져 있는 파란 꽃잎처럼 보이는 부분은 사실 <strong>꽃받침(Sepal)</strong>입니다. 
+                        </p>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            벌들의 안전한 무임 탑승과 하중을 버티도록 세토사의 경우 가로폭이 매우 통통하게 진화(평균 3.43cm)한 반면, 버지니카는 얄상하고 길쭉하게 조율되었습니다.
+                        </p>
+                    </div>
+                `;
+            } else if (part === 'petal') {
+                petalPaths.forEach(p => p.classList.add('fill-indigo-500'));
+                panel.innerHTML = `
+                    <div class="space-y-2 animate-fade-in">
+                        <span class="px-2.5 py-0.5 text-xs font-bold bg-indigo-100 text-indigo-700 rounded-full border border-indigo-200">구조 명칭: 안쪽 꽃잎 (Petal)</span>
+                        <h4 class="text-base font-bold text-slate-800">🌸 핵심 기계학습 모델의 최빈 분기 타깃</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            붓꽃 중앙부에서 왕관 형태로 곧게 솟은 파트가 바로 진짜 <strong>꽃잎(Petal)</strong>입니다.
+                        </p>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            의사결정나무 등 분류 모델에서 세토사를 순수 검출할 때 사용하는 <strong>'꽃잎 길이(Petal Length) 2.45cm 이하'</strong> 조건문의 정수가 가리키는 고도 집약적 핵심 속성입니다.
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        // --- 확장형 카드 아코디언 토글 ---
+        function toggleStoryCard(cardId) {
+            const isHidden = document.getElementById(`${cardId}-full`).classList.contains('hidden');
+            
+            document.getElementById('setosa-story-full').classList.add('hidden');
+            document.getElementById('versicolor-story-full').classList.add('hidden');
+            document.getElementById('virginica-story-full').classList.add('hidden');
+            
+            document.getElementById('setosa-story-brief').classList.remove('hidden');
+            document.getElementById('versicolor-story-brief').classList.remove('hidden');
+            document.getElementById('virginica-story-brief').classList.remove('hidden');
+
+            document.getElementById('setosa-story-arrow').innerText = "더 보기 🔓";
+            document.getElementById('versicolor-story-arrow').innerText = "더 보기 🔓";
+            document.getElementById('virginica-story-arrow').innerText = "더 보기 🔓";
+
+            if (isHidden) {
+                document.getElementById(`${cardId}-full`).classList.remove('hidden');
+                document.getElementById(`${cardId}-brief`).classList.add('hidden');
+                document.getElementById(`${cardId}-arrow`).innerText = "닫기 🔒";
+            }
+        }
+
+        // --- 수치 입력 컨트롤러 연동 & 데이터 정합성 유지 ---
+        function syncInputs(targetId, value) {
+            const parsedVal = parseFloat(value);
+            if (isNaN(parsedVal)) return;
+
+            // 바인딩 타겟 갱신 (슬라이더의 경우 value 전달, number의 경우 수치 갱신)
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+                targetEl.value = parsedVal;
+            }
+            
+            runRealtimeML();
+        }
+
+        // --- 원클릭 프리셋 적용 기능 ---
+        function applyPreset(sl, sw, pl, pw) {
+            // 슬라이더 갱신
+            document.getElementById('sl').value = sl;
+            document.getElementById('sw').value = sw;
+            document.getElementById('pl').value = pl;
+            document.getElementById('pw').value = pw;
+
+            // 넘버 인풋 갱신
+            document.getElementById('sl-input').value = sl;
+            document.getElementById('sw-input').value = sw;
+            document.getElementById('pl-input').value = pl;
+            document.getElementById('pw-input').value = pw;
+
+            runRealtimeML();
+
+            const card = document.getElementById('prediction-result-card');
+            card.classList.add('scale-102', 'ring-2', 'ring-purple-300');
+            setTimeout(() => {
+                card.classList.remove('scale-102', 'ring-2', 'ring-purple-300');
+            }, 400);
+        }
+
+        // --- 평균 리셋 함수 ---
+        function resetToAverage() {
+            const defaults = { sl: 5.8, sw: 3.0, pl: 3.8, pw: 1.2 };
+            
+            // 슬라이더 리셋
+            document.getElementById('sl').value = defaults.sl;
+            document.getElementById('sw').value = defaults.sw;
+            document.getElementById('pl').value = defaults.pl;
+            document.getElementById('pw').value = defaults.pw;
+
+            // 숫자 인풋 리셋
+            document.getElementById('sl-input').value = defaults.sl;
+            document.getElementById('sw-input').value = defaults.sw;
+            document.getElementById('pl-input').value = defaults.pl;
+            document.getElementById('pw-input').value = defaults.pw;
+
+            runRealtimeML();
+        }
+
+        // --- 로지스틱 회귀 학습 고정 파라미터 (scikit-learn 근사 가중치) ---
+        const LR_COEFS = [
+            [-0.42,  0.92, -2.48, -1.06], // Setosa 클래스 가중치
+            [ 0.48, -0.34, -0.22, -0.96], // Versicolor 클래스 가중치
+            [-0.06, -0.58,  2.70,  2.02]  // Virginica 클래스 가중치
+        ];
+        const LR_INTERCEPTS = [9.15, 2.34, -11.49];
+
+        function softmax(arr) {
+            const max = Math.max(...arr);
+            const exps = arr.map(x => Math.exp(x - max));
+            const sum = exps.reduce((a, b) => a + b, 0);
+            return exps.map(x => x / sum);
+        }
+
+        // 전역 예측 상태 저장을 위한 변수
+        let globalPredictionState = {
+            sl: 5.8, sw: 3.0, pl: 3.8, pw: 1.2,
+            modelName: "의사결정나무",
+            predictedSpecies: "버시컬러 (Versicolor)",
+            confidence: 0,
+            probSetosa: 0,
+            probVersicolor: 0,
+            probVirginica: 0,
+            description: ""
+        };
+
+        // --- 실시간 예측 & SVG 변형 & 차트 동기화 통합 가동 엔진 ---
+        function runRealtimeML() {
+            const sl = parseFloat(document.getElementById('sl').value);
+            const sw = parseFloat(document.getElementById('sw').value);
+            const pl = parseFloat(document.getElementById('pl').value);
+            const pw = parseFloat(document.getElementById('pw').value);
+            const selectedModel = document.getElementById('model-select').value;
+
+            // 동기화 재검증 (키보드 직접 타이핑 시 반대쪽도 최종 일치)
+            document.getElementById('sl-input').value = sl.toFixed(1);
+            document.getElementById('sw-input').value = sw.toFixed(1);
+            document.getElementById('pl-input').value = pl.toFixed(1);
+            document.getElementById('pw-input').value = pw.toFixed(1);
+
+            // 종횡비 계산 및 갱신
+            const sepalRatio = sl / sw;
+            const petalRatio = pl / pw;
+            document.getElementById('derived-sepal-ratio').innerText = sepalRatio.toFixed(2);
+            document.getElementById('derived-petal-ratio').innerText = petalRatio.toFixed(2);
+
+            // 실시간 SVG 비율 스케일 가변 조절
+            const sepalScaleX = (sl / 5.8) * 1.0;
+            const sepalScaleY = (sw / 3.0) * 1.0;
+            const petalScaleX = (pl / 3.8) * 1.0;
+            const petalScaleY = (pw / 1.2) * 1.0;
+
+            document.getElementById('sepal-group-live').style.transform = `scale(${sepalScaleX}, ${sepalScaleY})`;
+            document.getElementById('petal-group-live').style.transform = `scale(${petalScaleX}, ${petalScaleY})`;
+
+            // 3종 예측 연산 분기
+            let probs = [0, 0, 0]; // [Setosa, Versicolor, Virginica]
+            let description = "";
+            let explainTitle = "";
+            let explainText = "";
+
+            if (selectedModel === 'dt') {
+                explainTitle = "🌲 의사결정나무 모델의 규칙:";
+                explainText = "특정 지니 불순도(Gini Index) 임계 조건절을 기준으로 완벽히 한쪽 방(Leaf)을 밀어내는 보수적 분기법을 적용합니다.";
+
+                if (pl <= 2.45) {
+                    probs = [100, 0, 0];
+                    description = "꽃잎 길이(Petal Length)가 2.45cm 이하 조건문을 통과하여 즉시 세토사 노드로 100% 분할 확정되었습니다.";
+                } else {
+                    if (pw <= 1.75) {
+                        if (pl <= 4.95) {
+                            probs = [0, 100, 0];
+                            description = "꽃잎 너비 1.75cm 이하 및 꽃잎 길이 4.95cm 이하 노드를 타고 정교하게 버시컬러로 예측되었습니다.";
+                        } else {
+                            if (pw <= 1.55) {
+                                probs = [0, 0, 100];
+                                description = "꽃잎 너비가 1.55cm 이하 지엽적인 예외 경로를 거쳐 버지니카로 판정되었습니다.";
+                            } else {
+                                probs = [0, 100, 0];
+                                description = "꽃잎 너비가 1.55cm를 초과하는 조건에 수렴되어 변칙적으로 버시컬러 판정을 받았습니다.";
+                            }
+                        }
+                    } else {
+                        probs = [0, 0, 100];
+                        description = "꽃잎 너비와 길이 모두 임계 조건을 상회하여 거대 버지니카 판정 분기에 도달했습니다.";
+                    }
+                }
+            } else if (selectedModel === 'rf') {
+                explainTitle = "🌳 랜덤 포레스트 모델의 작동 방식:";
+                explainText = "다섯 개의 가상 의사결정트리의 결정 경계를 종합 검수하여 투표(Voting) 형태로 예측치를 조합함으로써 보다 유연한 연질적 판별 확률을 보장합니다.";
+
+                const treeVotes = [0, 0, 0];
+                const t1 = pl <= 2.45 ? 0 : (pw <= 1.75 ? 1 : 2); treeVotes[t1]++;
+                const t2 = pw <= 0.8 ? 0 : (pw <= 1.6 ? 1 : 2); treeVotes[t2]++;
+                const t3 = pl <= 2.6 ? 0 : (pl <= 4.8 ? 1 : 2); treeVotes[t3]++;
+                const t4 = pl <= 2.45 ? 0 : (pw <= 1.65 ? (pl <= 4.95 ? 1 : 2) : 2); treeVotes[t4]++;
+                const t5 = sl <= 5.4 && pl <= 3.0 ? 0 : (pl <= 4.7 ? 1 : 2); treeVotes[t5]++;
+
+                probs = treeVotes.map(vote => (vote / 5) * 100);
+                description = `5개 가상 의사결정나무의 정교한 집단 집결 다수결 투표 결과, 세토사(${treeVotes[0]}표), 버시컬러(${treeVotes[1]}표), 버지니카(${treeVotes[2]}표)로 최종 결정되었습니다.`;
+            } else {
+                explainTitle = "📈 로지스틱 회귀의 다차원 연산:";
+                explainText = "가중치 벡터 곱셈 연산 후, 이산적인 클래스 판정을 연속 소프트맥스(Softmax) 수식 조건에 통과시켜 활성화 곡선을 그려내는 수학적 기법입니다.";
+
+                let scores = [0, 0, 0];
+                for(let i = 0; i < 3; i++) {
+                    scores[i] = (sl * LR_COEFS[i][0]) + (sw * LR_COEFS[i][1]) + (pl * LR_COEFS[i][2]) + (pw * LR_COEFS[i][3]) + LR_INTERCEPTS[i];
+                }
+                const softmaxProbs = softmax(scores);
+                probs = softmaxProbs.map(p => p * 100);
+                description = "선형 경계 평면에 가중 점수를 부과한 뒤 통계적 지수 연산을 거쳐 확보한 가장 과학적인 다중 확률입니다.";
+            }
+
+            // 게이지 확률 수치 및 애니메이션 바 바인딩
+            document.getElementById('prob-setosa').innerText = probs[0].toFixed(1) + '%';
+            document.getElementById('prob-versicolor').innerText = probs[1].toFixed(1) + '%';
+            document.getElementById('prob-virginica').innerText = probs[2].toFixed(1) + '%';
+
+            document.getElementById('bar-setosa').style.width = probs[0] + '%';
+            document.getElementById('bar-versicolor').style.width = probs[1] + '%';
+            document.getElementById('bar-virginica').style.width = probs[2] + '%';
+
+            // 결과 보드 다이내믹 그라데이션 디자인 교체
+            const maxVal = Math.max(...probs);
+            const predTitle = document.getElementById('predicted-species-name');
+            const predRate = document.getElementById('prediction-match-rate');
+            const resCard = document.getElementById('prediction-result-card');
+            const descExcerpt = document.getElementById('species-story-excerpt');
+
+            document.getElementById('algo-explain-title').innerText = explainTitle;
+            document.getElementById('algo-explain-text').innerText = explainText;
+
+            let finalSpeciesName = "";
+
+            if (maxVal === probs[0]) {
+                finalSpeciesName = "세토사 (Setosa)";
+                predTitle.innerText = finalSpeciesName;
+                predTitle.className = "text-2xl font-black text-emerald-700 leading-tight";
+                predRate.className = "text-[11px] text-emerald-500 font-bold";
+                descExcerpt.innerText = description;
+                resCard.className = "rounded-3xl border p-6 flex flex-col md:flex-row items-center justify-between gap-6 transition-all duration-300 shadow-xl bg-gradient-to-br from-emerald-50 to-teal-100/50 border-emerald-200 shadow-emerald-100/30";
+            } else if (maxVal === probs[1]) {
+                finalSpeciesName = "버시컬러 (Versicolor)";
+                predTitle.innerText = finalSpeciesName;
+                predTitle.className = "text-2xl font-black text-violet-700 leading-tight";
+                predRate.className = "text-[11px] text-violet-500 font-bold";
+                descExcerpt.innerText = description;
+                resCard.className = "rounded-3xl border p-6 flex flex-col md:flex-row items-center justify-between gap-6 transition-all duration-300 shadow-xl bg-gradient-to-br from-violet-50 to-indigo-100/50 border-purple-200 shadow-purple-100/30";
+            } else {
+                finalSpeciesName = "버지니카 (Virginica)";
+                predTitle.innerText = finalSpeciesName;
+                predTitle.className = "text-2xl font-black text-pink-700 leading-tight";
+                predRate.className = "text-[11px] text-pink-500 font-bold";
+                descExcerpt.innerText = description;
+                resCard.className = "rounded-3xl border p-6 flex flex-col md:flex-row items-center justify-between gap-6 transition-all duration-300 shadow-xl bg-gradient-to-br from-pink-50 to-rose-100/50 border-rose-200 shadow-rose-100/30";
+            }
+            predRate.innerText = `알고리즘 매칭 신뢰도: ${maxVal.toFixed(1)}%`;
+
+            // 전역 분석 상태 갱신 (보고서 추출 시 활용)
+            globalPredictionState = {
+                sl: sl, sw: sw, pl: pl, pw: pw,
+                modelName: selectedModel === 'dt' ? '의사결정나무 (Decision Tree)' : (selectedModel === 'rf' ? '랜덤 포레스트 (Random Forest)' : '로지스틱 회귀 (Logistic Regression)'),
+                predictedSpecies: finalSpeciesName,
+                confidence: maxVal,
+                probSetosa: probs[0],
+                probVersicolor: probs[1],
+                probVirginica: probs[2],
+                description: description
+            };
+
+            // 산점도 상에 실시간 좌표점 위치 갱신
+            drawScatterPlot(pl, pw);
+        }
+
+        // --- 예측 실행 시 부드러운 하이라이팅 연출 ---
+        function highlightPrediction() {
+            const card = document.getElementById('prediction-result-card');
+            card.classList.add('scale-105', 'ring-4', 'ring-purple-400');
+            setTimeout(() => {
+                card.classList.remove('scale-105', 'ring-4', 'ring-purple-400');
+            }, 500);
+        }
+
+        // --- 공식 진단 결과 보고서 다운로드 기능 (.txt) ---
+        function downloadReport() {
+            const now = new Date();
+            const dateStr = now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + now.getHours() + '시 ' + now.getMinutes() + '분';
+            
+            const reportContent = `======================================================================
+               붓꽃 품종 분류 및 형태 정밀 분석 진단서
+======================================================================
+[진단 일시] : ${dateStr}
+[진단 모델] : ${globalPredictionState.modelName}
+
+----------------------------------------------------------------------
+1. 형태측정 입력 수치 데이터 (Botanical Measurements)
+----------------------------------------------------------------------
+  * 꽃받침 세로 길이 (Sepal Length) : ${globalPredictionState.sl.toFixed(1)} cm  (평균: 5.8cm)
+  * 꽃받침 가로 너비 (Sepal Width)  : ${globalPredictionState.sw.toFixed(1)} cm  (평균: 3.0cm)
+  * 꽃잎 세로 길이 (Petal Length)   : ${globalPredictionState.pl.toFixed(1)} cm  (평균: 3.8cm)
+  * 꽃잎 가로 너비 (Petal Width)    : ${globalPredictionState.pw.toFixed(1)} cm  (평균: 1.2cm)
+
+  [파생 비율 분석]
+  * 꽃받침 세로/가로 종횡비 : ${(globalPredictionState.sl / globalPredictionState.sw).toFixed(2)}
+  * 꽃잎 세로/가로 종횡비   : ${(globalPredictionState.pl / globalPredictionState.pw).toFixed(2)}
+
+----------------------------------------------------------------------
+2. 인공지능 알고리즘 분류 예측 결과 (AI Prediction)
+----------------------------------------------------------------------
+  * 최종 판정 품종 : [ ${globalPredictionState.predictedSpecies} ]
+  * 예측 확률 신뢰도 : ${globalPredictionState.confidence.toFixed(1)}%
+
+  [알고리즘 내부 계산 지분율]
+  * 세토사 (Setosa)     확률 : ${globalPredictionState.probSetosa.toFixed(1)}%
+  * 버시컬러 (Versicolor) 확률 : ${globalPredictionState.probVersicolor.toFixed(1)}%
+  * 버지니카 (Virginica)  확률 : ${globalPredictionState.probVirginica.toFixed(1)}%
+
+----------------------------------------------------------------------
+3. 형태학적 해석 및 생태 진화사 피드백 (Botanical Commentary)
+----------------------------------------------------------------------
+  ${globalPredictionState.description}
+
+  [안내사항] 본 결과보고서는 머신러닝 경계 수학 평면 방정식 및 
+  의사결정나무 모델 경계 규칙을 사용하여 프론트엔드 실시간 클라이언트
+  단에서 연산 후 제공하는 정밀 통계 지표 분석 결과 보고서입니다.
+
+======================================================================
+         붓꽃 데이터 분석 대시보드 (The Iris Chronicles) 연구소
+======================================================================`;
+
+            // 브라우저 샌드박스 보안 대응을 위한 텍스트 다운로드 Blob 생성 트리거
+            const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `iris_diagnostic_report_${now.getTime()}.txt`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- 분석용 가상 데이터 생성 셋 (상관성 및 시각화용) ---
+        const irisData = { setosa: [], versicolor: [], virginica: [] };
+        function generateDataset() {
+            for (let i = 0; i < 40; i++) {
+                irisData.setosa.push({
+                    sepalL: 4.3 + Math.random() * 1.2,
+                    sepalW: 2.8 + Math.random() * 1.2,
+                    petalL: 1.0 + Math.random() * 0.9,
+                    petalW: 0.1 + Math.random() * 0.4
+                });
+                irisData.versicolor.push({
+                    sepalL: 4.9 + Math.random() * 1.8,
+                    sepalW: 2.0 + Math.random() * 1.1,
+                    petalL: 3.0 + Math.random() * 1.8,
+                    petalW: 1.0 + Math.random() * 0.7
+                });
+                irisData.virginica.push({
+                    sepalL: 4.9 + Math.random() * 2.8,
+                    sepalW: 2.2 + Math.random() * 1.4,
+                    petalL: 4.5 + Math.random() * 2.1,
+                    petalW: 1.4 + Math.random() * 1.0
+                });
+            }
+        }
+        generateDataset();
+
+        // --- 스토리 탭 차트 드로잉 시스템 (Canvas) ---
+        const pdfData = {
+            sepalLengthAverages: { setosa: 5.01, versicolor: 5.94, virginica: 6.59 },
+            // 이상치 전처리: 세토사의 outliers 배열 [14.0, 15.0]을 빈 배열 []로 전처리 정제 완료!
+            goldenRatioRanges: {
+                setosa: { min: 2.7, q1: 4.7, median: 7.0, q3: 7.5, max: 11.0, outliers: [] },
+                versicolor: { min: 2.7, q1: 3.0, median: 3.3, q3: 3.4, max: 4.1, outliers: [] },
+                virginica: { min: 2.1, q1: 2.5, median: 2.8, q3: 3.1, max: 4.0, outliers: [] }
+            },
+            heatmaps: {
+                overall: {
+                    matrix: [
+                        [1.0, -0.12, 0.87, 0.82],
+                        [-0.12, 1.0, -0.43, -0.37],
+                        [0.87, -0.43, 1.0, 0.96],
+                        [0.82, -0.37, 0.96, 1.0]
+                    ],
+                    descs: [
+                        ["꽃받침 길이 고유 상관입니다.", "음의 관계는 심슨의 역설에 따른 연산 왜곡 착시를 보여줍니다.", "꽃받침이 길어질수록 꽃잎 역시 거대화됨을 강력히 증명합니다.", "전체적인 볼륨이 우상향됨을 보여줍니다."],
+                        ["음의 상관 왜곡선이 발생합니다.", "꽃받침 너비 고유 상관입니다.", "음의 상관도가 나타나며 세토사의 독특한 볼륨 특색을 의미합니다.", "꽃받침 너비 팽창도가 꽃잎 너비에는 약하게 저지 패턴을 보입니다."],
+                        ["꽃받침과 꽃잎 길이는 동반 성장의 전형적인 형태를 보여줍니다.", "음의 상관이 발생합니다.", "꽃잎 길이 고유 상관입니다.", "0.96 이라는 수치는 사실상 완벽히 두 파트가 같은 생장 시계를 공유함을 증명합니다."],
+                        ["전반적인 팽창의 규칙을 따릅니다.", "약한 음의 관계를 형성합니다.", "꽃잎의 길이와 너비는 함께 기하급수적으로 연계 성장을 이룹니다.", "꽃잎 너비 고유 상관입니다."]
+                    ]
+                },
+                setosa: {
+                    matrix: [
+                        [1.0, 0.74, 0.27, 0.28],
+                        [0.74, 1.0, 0.18, 0.23],
+                        [0.27, 0.18, 1.0, 0.33],
+                        [0.28, 0.23, 0.33, 1.0]
+                    ],
+                    descs: [
+                        ["고유 수치입니다.", "합산의 음의 관계와 달리 개별 종에서는 0.74의 강인한 양비례 관계를 증명합니다.", "세토사종 내에서는 꽃잎 길이 연계가 크지 않습니다.", "약한 상관을 띱니다."],
+                        ["세토사는 꽃받침 길이와 너비가 매우 기분좋게 정비례하는 형태입니다.", "고유 수치입니다.", "미세한 연관성만 제공합니다.", "마찬가지로 연관성이 흐린 구역입니다."],
+                        ["낮은 가중치를 보입니다.", "형태적 독립성을 유지합니다.", "고유 수치입니다.", "종 내에서는 크기가 극소형에 수렴하므로 비례 관계가 약간 흐릿합니다."],
+                        ["미약한 상호작용 지점입니다.", "크게 연동하지 않습니다.", "세토사 특유의 짧은 스펙 때문에 선형적 발달 폭이 미비합니다.", "고유 상관입니다."]
+                    ]
+                },
+                versicolor: {
+                    matrix: [
+                        [1.0, 0.53, 0.75, 0.55],
+                        [0.53, 1.0, 0.56, 0.66],
+                        [0.75, 0.56, 1.0, 0.79],
+                        [0.55, 0.66, 0.79, 1.0]
+                    ],
+                    descs: [
+                        ["고유값입니다.", "버시컬러 내에서는 역설 없이 0.53의 강한 동반 성장을 완수합니다.", "꽃받침과 꽃잎 길이는 거의 균등하게 비례 성장합니다.", "안정된 양의 분기입니다."],
+                        ["상승 관계가 입증됩니다.", "고유값입니다.", "비슷한 비율로 동반 팽창합니다.", "꽃받침 두께와 꽃잎의 비례가 좋은 조율을 형성합니다."],
+                        ["비례를 유지합니다.", "좋은 결합력을 보입니다.", "고유값입니다.", "0.79라는 훌륭한 비례 곡선으로 균형 잡힌 자손다운 면모를 보입니다."],
+                        ["좋은 밸런스입니다.", "조화로운 발달 지표입니다.", "중상 수준의 선형성을 지탱해 냅니다.", "고유값입니다."]
+                    ]
+                },
+                virginica: {
+                    matrix: [
+                        [1.0, 0.46, 0.86, 0.28],
+                        [0.46, 1.0, 0.40, 0.54],
+                        [0.86, 0.40, 1.0, 0.32],
+                        [0.28, 0.54, 0.32, 1.0]
+                    ],
+                    descs: [
+                        ["고유 매트릭스 지점입니다.", "대형 여왕종 역시 0.46의 견조한 선형 양비례 수치로 심슨의 통계 오류를 깨부숩니다.", "줄기와 뼈대가 극도로 일체형에 가깝게 길어집니다.", "너비 방향 팽창과의 조율은 다소 낮습니다."],
+                        ["정비례 관계를 입증합니다.", "고유 매트릭스 지점입니다.", "꽃잎 전체 범위 성장과도 가볍게 연계됩니다.", "꽃잎이 넉넉하고 둥글게 팽창함을 의미합니다."],
+                        ["거의 평행선을 그리며 두 뼈대가 시원하게 자라납니다.", "비례 관계를 잘 따릅니다.", "고유 매트릭스 지점입니다.", "길이가 넓어질 때 너비가 세로에 비해서는 덜 벌어져 매우 슬림한 실루엣을 이룹니다."],
+                        ["얄상한 구조입니다.", "도톰한 외관 형성에 영향을 줍니다.", "길쭉한 위아래 구조로 인하여 상관계수가 아주 높지는 않습니다.", "고유 매트릭스 지점입니다."]
+                    ]
+                }
+            }
+        };
+
+        // 1. 꽃받침 길이 평균 비교 바 차트 드로잉
+        function drawBarChart() {
+            const canvas = document.getElementById('bar-chart-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * 2;
+            canvas.height = rect.height * 2;
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+
+            const padLeft = w * 0.12, padRight = w * 0.05, padTop = h * 0.15, padBot = h * 0.18;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBot;
+
+            // Y축 가이드선 및 텍스트
+            ctx.strokeStyle = '#F3E8FF';
+            ctx.lineWidth = 2;
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = 'bold 20px Noto Sans KR';
+
+            for (let i = 0; i <= 7; i++) {
+                const sy = padTop + plotH - (i / 7) * plotH;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, sy);
+                ctx.lineTo(padLeft + plotW, sy);
+                ctx.stroke();
+                ctx.fillText(`${i}`, padLeft - 45, sy + 7);
+            }
+
+            // 바 렌더링
+            const species = [
+                { name: 'setosa', val: pdfData.sepalLengthAverages.setosa, color1: '#10B981', color2: '#34D399' },
+                { name: 'versicolor', val: pdfData.sepalLengthAverages.versicolor, color1: '#6366F1', color2: '#818CF8' },
+                { name: 'virginica', val: pdfData.sepalLengthAverages.virginica, color1: '#EC4899', color2: '#F472B6' }
+            ];
+
+            const barW = plotW * 0.2;
+            const gap = (plotW - barW * 3) / 4;
+
+            species.forEach((s, idx) => {
+                const sx = padLeft + gap + idx * (barW + gap);
+                const barH = (s.val / 7) * plotH;
+                const sy = padTop + plotH - barH;
+
+                const grad = ctx.createLinearGradient(sx, sy, sx, sy + barH);
+                grad.addColorStop(0, s.color1);
+                grad.addColorStop(1, s.color2);
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(sx, sy, barW, barH, [12, 12, 0, 0]);
+                ctx.fill();
+
+                // 수치 텍스트
+                ctx.fillStyle = '#1F2937';
+                ctx.font = 'black 22px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${s.val.toFixed(2)} cm`, sx + barW / 2, sy - 15);
+
+                // 하단 라벨
+                ctx.fillStyle = '#374151';
+                ctx.font = 'bold 20px Inter';
+                ctx.fillText(s.name, sx + barW / 2, padTop + plotH + 40);
+            });
+            ctx.textAlign = 'left';
+        }
+
+        // 2. 꽃잎 황금비 상자수염 그림 드로잉
+        function drawBoxPlot() {
+            const canvas = document.getElementById('box-plot-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * 2;
+            canvas.height = rect.height * 2;
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+
+            const padLeft = w * 0.12, padRight = w * 0.05, padTop = h * 0.15, padBot = h * 0.18;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBot;
+
+            const yMin = 0.0, yMax = 16.0;
+            function toY(val) {
+                return padTop + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
+            }
+
+            // 가이드선
+            ctx.strokeStyle = '#FDF2F8';
+            ctx.lineWidth = 2;
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = 'bold 20px Noto Sans KR';
+
+            for (let i = 0; i <= 16; i += 2) {
+                const sy = toY(i);
+                ctx.beginPath();
+                ctx.moveTo(padLeft, sy);
+                ctx.lineTo(padLeft + plotW, sy);
+                ctx.stroke();
+                ctx.fillText(`${i}`, padLeft - 45, sy + 7);
+            }
+
+            const boxes = [
+                { name: 'setosa', stats: pdfData.goldenRatioRanges.setosa, color: '#10B981', light: '#ECFDF5' },
+                { name: 'versicolor', stats: pdfData.goldenRatioRanges.versicolor, color: '#6366F1', light: '#EEF2FF' },
+                { name: 'virginica', stats: pdfData.goldenRatioRanges.virginica, color: '#EC4899', light: '#FDF2F8' }
+            ];
+
+            const boxW = plotW * 0.18;
+            const gap = (plotW - boxW * 3) / 4;
+
+            boxes.forEach((b, idx) => {
+                const sx = padLeft + gap + idx * (boxW + gap);
+                const xCenter = sx + boxW / 2;
+                const s = b.stats;
+
+                const syMin = toY(s.min);
+                const syQ1 = toY(s.q1);
+                const syMedian = toY(s.median);
+                const syQ3 = toY(s.q3);
+                const syMax = toY(s.max);
+
+                // 수염선 그리기
+                ctx.strokeStyle = b.color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(xCenter, syMin);
+                ctx.lineTo(xCenter, syMax);
+                ctx.stroke();
+
+                // 수염 상하단 캡
+                ctx.beginPath();
+                ctx.moveTo(xCenter - 20, syMin); ctx.lineTo(xCenter + 20, syMin);
+                ctx.moveTo(xCenter - 20, syMax); ctx.lineTo(xCenter + 20, syMax);
+                ctx.stroke();
+
+                // 본체 박스 그리기
+                ctx.fillStyle = b.light;
+                ctx.beginPath();
+                ctx.roundRect(sx, syQ3, boxW, Math.abs(syQ1 - syQ3), [6]);
+                ctx.fill();
+                ctx.stroke();
+
+                // 중앙선 (Median)
+                ctx.strokeStyle = '#1F2937';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(sx, syMedian);
+                ctx.lineTo(sx + boxW, syMedian);
+                ctx.stroke();
+
+                // 아웃라이어 그리기 (이상치 제거 전처리 완료로 인해 세토사는 그려지지 않음)
+                s.outliers.forEach(out => {
+                    const soutY = toY(out);
+                    ctx.fillStyle = '#F59E0B';
+                    ctx.beginPath();
+                    ctx.arc(xCenter, soutY, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // X 라벨
+                ctx.fillStyle = '#374151';
+                ctx.font = 'bold 20px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText(b.name, xCenter, padTop + plotH + 40);
+            });
+            ctx.textAlign = 'left';
+        }
+
+        function drawStoryCharts() {
+            drawBarChart();
+            drawBoxPlot();
+        }
+
+        // --- 결정 경계 및 실시간 포인터 궤적 산점도 캔버스 ---
+        function drawScatterPlot(userX = null, userY = null) {
+            const canvas = document.getElementById('scatter-plot-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * 2;
+            canvas.height = rect.height * 2;
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+
+            const xMin = 1.0, xMax = 7.0;
+            const yMin = 0.0, yMax = 2.6;
+            const padding = w * 0.1;
+            const plotW = w - padding * 2;
+            const plotH = h - padding * 2;
+
+            function toScreenX(val) {
+                return padding + ((val - xMin) / (xMax - xMin)) * plotW;
+            }
+            function toScreenY(val) {
+                return padding + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
+            }
+
+            // 모눈 가이드선 그리기
+            ctx.strokeStyle = '#F3E8FF';
+            ctx.lineWidth = 1.5;
+            ctx.font = '18px Inter';
+            ctx.fillStyle = '#94A3B8';
+
+            for (let x = 1.0; x <= 7.0; x += 1.0) {
+                const sx = toScreenX(x);
+                ctx.beginPath();
+                ctx.moveTo(sx, padding);
+                ctx.lineTo(sx, padding + plotH);
+                ctx.stroke();
+                ctx.fillText(`${x.toFixed(1)}`, sx - 15, padding + plotH + 30);
+            }
+
+            for (let y = 0.0; y <= 2.6; y += 0.5) {
+                const sy = toScreenY(y);
+                ctx.beginPath();
+                ctx.moveTo(padding, sy);
+                ctx.lineTo(padding + plotW, sy);
+                ctx.stroke();
+                ctx.fillText(`${y.toFixed(1)}`, padding - 45, sy + 7);
+            }
+
+            // 산점도 원형 도트 그리기 (투명 배경)
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.45)'; // Setosa (Emerald)
+            irisData.setosa.forEach(p => {
+                ctx.beginPath(); ctx.arc(toScreenX(p.petalL), toScreenY(p.petalW), 8, 0, Math.PI * 2); ctx.fill();
+            });
+
+            ctx.fillStyle = 'rgba(139, 92, 246, 0.45)'; // Versicolor (Purple)
+            irisData.versicolor.forEach(p => {
+                ctx.beginPath(); ctx.arc(toScreenX(p.petalL), toScreenY(p.petalW), 8, 0, Math.PI * 2); ctx.fill();
+            });
+
+            ctx.fillStyle = 'rgba(236, 72, 153, 0.45)'; // Virginica (Pink)
+            irisData.virginica.forEach(p => {
+                ctx.beginPath(); ctx.arc(toScreenX(p.petalL), toScreenY(p.petalW), 8, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // 결정 경계 조건 가이드 실선 가변 렌더링
+            ctx.strokeStyle = '#94A3B8';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 8]);
+            // 세로 분할 경계선 (PL = 2.45)
+            ctx.beginPath();
+            ctx.moveTo(toScreenX(2.45), padding);
+            ctx.lineTo(toScreenX(2.45), padding + plotH);
+            ctx.stroke();
+
+            // 가로 분할 경계선 (PW = 1.75)
+            ctx.strokeStyle = '#EF4444';
+            ctx.beginPath();
+            ctx.moveTo(padding, toScreenY(1.75));
+            ctx.lineTo(padding + plotW, toScreenY(1.75));
+            ctx.stroke();
+            ctx.setLineDash([]); // 대쉬 리셋
+
+            // 현재 슬라이더가 나타내는 가변 주소 포인터 렌더링
+            if (userX !== null && userY !== null) {
+                const curX = toScreenX(userX);
+                const curY = toScreenY(userY);
+
+                ctx.strokeStyle = '#D946EF';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(curX, curY, 20, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(curX, curY, 7, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#A855F7';
+                ctx.beginPath();
+                ctx.arc(curX, curY, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#1F2937';
+                ctx.font = 'bold 18px Inter';
+                ctx.fillText(`실시간 위치: [${userX.toFixed(1)}, ${userY.toFixed(1)}]`, curX + 22, curY - 10);
+            }
+        }
+
+
+        // --- 심슨의 역설 시각화 시스템 ---
+        let currentSimpsonMode = 'all';
+        function toggleSimpsonMode(mode) {
+            currentSimpsonMode = mode;
+            const btnAll = document.getElementById('simpson-btn-all');
+            const btnSpec = document.getElementById('simpson-btn-species');
+            const badge = document.getElementById('correlation-coefficient-badge');
+
+            if (mode === 'all') {
+                btnAll.className = "px-3 py-1.5 rounded-lg font-bold transition-all bg-white text-purple-700 shadow-sm";
+                btnSpec.className = "px-3 py-1.5 rounded-lg font-bold transition-all text-purple-400 hover:text-purple-700";
+                badge.innerText = "통합 상관계수: r ≈ -0.12 (음의 반비례 착시)";
+                badge.className = "px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 rounded-full font-bold text-xs";
+            } else {
+                btnAll.className = "px-3 py-1.5 rounded-lg font-bold transition-all text-purple-400 hover:text-purple-700";
+                btnSpec.className = "px-3 py-1.5 rounded-lg font-bold transition-all bg-white text-purple-700 shadow-sm";
+                badge.innerText = "Setosa: r=0.74 / Versicolor: r=0.53 / Virginica: r=0.46";
+                badge.className = "px-2.5 py-1 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full font-bold text-xs";
+            }
+            drawSimpsonPlot(mode);
+        }
+
+        function drawSimpsonPlot(mode) {
+            const canvas = document.getElementById('simpson-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * 2;
+            canvas.height = rect.height * 2;
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+
+            const slMin = 4.0, slMax = 8.0;
+            const swMin = 1.8, swMax = 4.5;
+            const padding = w * 0.08;
+            const plotW = w - padding * 2;
+            const plotH = h - padding * 2;
+
+            function toScreenX(sl) {
+                return padding + ((sl - slMin) / (slMax - slMin)) * plotW;
+            }
+            function toScreenY(sw) {
+                return padding + plotH - ((sw - swMin) / (swMax - swMin)) * plotH;
+            }
+
+            // 격자 그리기
+            ctx.strokeStyle = '#F3E8FF';
+            ctx.lineWidth = 1.5;
+            ctx.font = '16px Inter';
+            ctx.fillStyle = '#94A3B8';
+
+            for (let sl = 4.0; sl <= 8.0; sl += 1.0) {
+                const sx = toScreenX(sl);
+                ctx.beginPath(); ctx.moveTo(sx, padding); ctx.lineTo(sx, padding + plotH); ctx.stroke();
+                ctx.fillText(`${sl.toFixed(1)}`, sx - 15, padding + plotH + 30);
+            }
+
+            for (let sw = 2.0; sw <= 4.5; sw += 0.5) {
+                const sy = toScreenY(sw);
+                ctx.beginPath(); ctx.moveTo(padding, sy); ctx.lineTo(padding + plotW, sy); ctx.stroke();
+                ctx.fillText(`${sw.toFixed(1)}`, padding - 45, sy + 7);
+            }
+
+            if (mode === 'all') {
+                ctx.fillStyle = 'rgba(99, 102, 241, 0.45)';
+                [...irisData.setosa, ...irisData.versicolor, ...irisData.virginica].forEach(p => {
+                    ctx.beginPath(); ctx.arc(toScreenX(p.sepalL), toScreenY(p.sepalW), 8, 0, Math.PI * 2); ctx.fill();
+                });
+
+                // 하향 반비례 착시 트렌드선 렌더링
+                ctx.strokeStyle = '#EF4444';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(toScreenX(4.4), toScreenY(3.4));
+                ctx.lineTo(toScreenX(7.6), toScreenY(2.8));
+                ctx.stroke();
+
+                ctx.fillStyle = '#EF4444';
+                ctx.font = 'bold 18px Noto Sans KR';
+                ctx.fillText('통합 데이터 하강 반비례 착시선 (r ≈ -0.12)', toScreenX(5.3), toScreenY(3.05));
+            } else {
+                // 각 품종 독립 분할선 드로잉
+                // 1. Setosa (emerald)
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.6)';
+                irisData.setosa.forEach(p => {
+                    ctx.beginPath(); ctx.arc(toScreenX(p.sepalL), toScreenY(p.sepalW), 8, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.strokeStyle = '#10B981'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(toScreenX(4.3), toScreenY(2.8)); ctx.lineTo(toScreenX(5.6), toScreenY(3.9)); ctx.stroke();
+
+                // 2. Versicolor (violet)
+                ctx.fillStyle = 'rgba(139, 92, 246, 0.6)';
+                irisData.versicolor.forEach(p => {
+                    ctx.beginPath(); ctx.arc(toScreenX(p.sepalL), toScreenY(p.sepalW), 8, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.strokeStyle = '#8B5CF6'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(toScreenX(5.0), toScreenY(2.1)); ctx.lineTo(toScreenX(6.7), toScreenY(3.0)); ctx.stroke();
+
+                // 범례 텍스트
+                ctx.fillStyle = '#10B981'; ctx.font = 'bold 18px Noto Sans KR';
+                ctx.fillText('Setosa 양의 비례선 (r ≈ +0.74)', toScreenX(4.4), toScreenY(3.7));
+
+                ctx.fillStyle = '#8B5CF6';
+                ctx.fillText('Versicolor 양의 비례선 (r ≈ +0.53)', toScreenX(5.25), toScreenY(2.05));
+            }
+        }
+
+
+        // --- 히트맵 상관관계 매트릭스 렌더링 장치 ---
+        let currentHeatmapType = 'overall';
+        const heatmapFeatureLabels = ["꽃받침 길이", "꽃받침 너비", "꽃잎 길이", "꽃잎 너비"];
+
+        function switchHeatmap(type) {
+            currentHeatmapType = type;
+            const buttons = ['overall', 'setosa', 'versicolor', 'virginica'];
+            buttons.forEach(btn => {
+                const el = document.getElementById(`heatmap-btn-${btn}`);
+                if (btn === type) {
+                    el.className = "py-1.5 rounded-lg transition-all bg-white text-purple-700 shadow-sm";
+                } else {
+                    el.className = "py-1.5 rounded-lg transition-all text-purple-400";
+                }
+            });
+
+            const container = document.getElementById('heatmap-cells-container');
+            container.innerHTML = "";
+
+            const hData = pdfData.heatmaps[type];
+
+            for (let r = 0; r < 4; r++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = "grid grid-cols-5 text-center items-center text-[11px] gap-1.5";
+
+                // 구라벨 행 제목
+                const titleLabel = document.createElement('div');
+                titleLabel.className = "text-[9px] font-bold text-left text-slate-500";
+                titleLabel.innerText = heatmapFeatureLabels[r];
+                rowDiv.appendChild(titleLabel);
+
+                for (let c = 0; c < 4; c++) {
+                    const val = hData.matrix[r][c];
+                    const desc = hData.descs[r][c];
+
+                    const cell = document.createElement('div');
+
+                    let styleBg = "bg-purple-50 text-purple-900 border-purple-100";
+                    if (val === 1.0) {
+                        styleBg = "bg-purple-600 text-white border-purple-700";
+                    } else if (val > 0.7) {
+                        styleBg = "bg-purple-400 text-white border-purple-500";
+                    } else if (val > 0.4) {
+                        styleBg = "bg-purple-200 text-purple-900 border-purple-300";
+                    } else if (val > 0) {
+                        styleBg = "bg-purple-50 text-purple-900 border-purple-100";
+                    } else if (val < -0.3) {
+                        styleBg = "bg-rose-100 text-rose-800 border-rose-200";
+                    } else if (val < 0) {
+                        styleBg = "bg-slate-100 text-slate-800 border-slate-200";
+                    }
+
+                    cell.className = `${styleBg} p-2 rounded-lg cursor-pointer hover:scale-105 transition-transform duration-200 font-extrabold border text-center`;
+                    cell.innerText = val.toFixed(2);
+
+                    cell.onclick = () => {
+                        document.getElementById('heatmap-cell-title').innerText = `💡 ${heatmapFeatureLabels[r]} vs ${heatmapFeatureLabels[c]}`;
+                        document.getElementById('heatmap-cell-val').innerText = `r ≈ ${val.toFixed(2)}`;
+                        document.getElementById('heatmap-cell-desc').innerText = desc;
+                    };
+
+                    rowDiv.appendChild(cell);
+                }
+                container.appendChild(rowDiv);
+            }
+        }
+
+
+        // --- 브라우저 리사이징 대응 반응형 드로잉 핸들러 ---
+        window.addEventListener('resize', () => {
+            drawStoryCharts();
+            runRealtimeML();
+            drawSimpsonPlot(currentSimpsonMode);
+            switchHeatmap(currentHeatmapType);
+        });
+
+        // 어플리케이션 초기 가동 시 단일 페이지 전체 드로잉 동시 트리거
+        window.onload = function() {
+            drawStoryCharts();
+            runRealtimeML();
+            drawSimpsonPlot(currentSimpsonMode);
+            switchHeatmap(currentHeatmapType);
+        }
+    </script>
+</body>
+</html>
